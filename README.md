@@ -1,15 +1,99 @@
-# LogiTrack NgRx - Catalogue Produits
+# LogiTrack NgRx - Catalogue Produits Client
 
-Application Angular dédiée à la consommation de l'API REST de gestion logistique avec **NgRx** pour la gestion d'état.
+[![Angular](https://img.shields.io/badge/Angular-21-red?logo=angular)](https://angular.io/)
+[![NgRx](https://img.shields.io/badge/NgRx-21-9F4784?logo=ngrx)](https://ngrx.io/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue?logo=typescript)](https://www.typescriptlang.org/)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+Application Angular front-end dédiée à la consommation de l'API REST LogiTrack. Gestion d'état centralisée avec **NgRx**, catalogue produits client avec authentification JWT.
+
+---
+
+## Sommaire
+
+- [Objectif](#-objectif)
+- [Fonctionnalités](#-fonctionnalités)
+- [Prérequis](#-prérequis)
+- [Installation](#-installation)
+- [Configuration](#-configuration)
+- [Architecture](#️-architecture)
+- [Technologies](#-technologies)
+- [API Backend](#-api-backend)
+- [NgRx Flow](#-ngrx-flow)
+- [Scripts disponibles](#-scripts-disponibles)
+- [Documentation](#-documentation)
+- [Tests & DevTools](#-tests--devtools)
+- [Structure du projet](#-structure-du-projet)
+- [Contribution](#-contribution)
+- [Licence](#-licence)
+- [Auteur & Contact](#-auteur--contact)
+
+---
 
 ## 🎯 Objectif
 
-Mettre en place une page `/client/products` qui affiche uniquement les produits actifs avec :
-- ✅ Pagination
-- ✅ Recherche (SKU / nom)
-- ✅ Filtre catégorie
-- ✅ Tri (nom, SKU, catégorie)
-- ✅ Gestion d'état centralisée avec **NgRx**
+Module client pour le système LogiTrack : catalogue de produits actifs avec gestion d'état NgRx, authentification, filtres, tri et pagination.
+
+**Fonctionnalités principales :**
+
+- ✅ Authentification JWT (login / logout)
+- ✅ Catalogue produits actifs uniquement
+- ✅ Pagination (10, 20, 50 par page)
+- ✅ Recherche par SKU et nom
+- ✅ Filtre par catégorie (dynamique)
+- ✅ Tri par colonnes (SKU, nom, catégorie)
+- ✅ Page détail produit
+- ✅ Gestion d'état centralisée NgRx
+- ✅ États UX (loading, erreur, vide)
+
+---
+
+## ✨ Fonctionnalités
+
+| Module | Description |
+|--------|-------------|
+| **Authentification** | Connexion JWT, guard, interceptor, redirection par rôle |
+| **Catalogue** | Liste produits, filtres, tri, pagination |
+| **Détail produit** | Vue détaillée par SKU (nom, catégorie, prix, statut) |
+| **NgRx Store** | Actions, Reducer, Effects, Selectors |
+| **UI/UX** | États loading, erreur, vide, icônes SVG |
+
+---
+
+## 📋 Prérequis
+
+- **Node.js** : >= 20.x (LTS recommandé)
+- **npm** : >= 10.x
+- **Backend LogiTrack** : API Spring Boot démarrée sur `http://localhost:8080`
+
+---
+
+## 🚀 Installation
+
+```bash
+# Cloner le dépôt (si applicable)
+git clone <url-du-depot>
+cd logistics-NgRx
+
+# Installer les dépendances
+npm install
+
+# Lancer le serveur de développement
+npm start
+```
+
+**Accès :** [http://localhost:4201](http://localhost:4201)
+
+---
+
+## ⚙️ Configuration
+
+| Variable / Fichier | Description | Défaut |
+|--------------------|-------------|--------|
+| `API_CONFIG.baseUrl` | URL de l'API backend | `http://localhost:8080/api` |
+| Port serveur | Port de l'app Angular | `4201` |
+
+Modifier `src/app/core/config/api.config.ts` pour changer l'URL de l'API.
 
 ---
 
@@ -18,195 +102,157 @@ Mettre en place une page `/client/products` qui affiche uniquement les produits 
 ```
 src/app/
 ├── core/
-│   ├── models/           # Interfaces TypeScript
-│   └── services/         # Services HTTP
+│   ├── config/          # Configuration API
+│   ├── guards/          # AuthGuard
+│   ├── interceptors/    # AuthInterceptor (JWT)
+│   ├── models/          # Interfaces (Product, Auth, etc.)
+│   └── services/        # AuthService, ProductService
 ├── store/
+│   ├── index.ts         # AppState
 │   └── products/
 │       ├── products.actions.ts
 │       ├── products.reducer.ts
 │       ├── products.effects.ts
 │       └── products.selectors.ts
-└── features/
-    └── client/
-        └── products/
-            └── products-list/
+├── features/
+│   ├── auth/login/      # Page de connexion
+│   └── client/products/
+│       ├── products-list/   # Liste + filtres + pagination
+│       └── product-detail/  # Détail produit par SKU
+└── app.config.ts
 ```
 
 ---
 
 ## 📦 Technologies
 
-- **Angular 21** (Standalone Components)
-- **NgRx** (Store + Effects + DevTools)
-- **RxJS** (Reactive Programming)
-- **TypeScript**
-- **SCSS**
+| Technologie | Version | Usage |
+|-------------|---------|-------|
+| Angular | 21 | Framework, Standalone Components |
+| NgRx | 21 | Store, Effects, DevTools |
+| RxJS | 7.8 | Programmation réactive |
+| TypeScript | 5.9 | Typage statique |
+| SCSS | - | Styles |
 
 ---
 
-## 🚀 Installation
+## 🔌 API Backend
 
-```bash
-# Installer les dépendances
-npm install
+**Base URL :** `http://localhost:8080/api`
 
-# Lancer le serveur de développement
-npm start
+| Endpoint | Méthode | Description |
+|----------|---------|-------------|
+| `/auth/login` | POST | Authentification (email, password) |
+| `/products/catalogue` | GET | Liste produits actifs |
+| `/products/:sku` | GET | Détail produit par SKU |
 
-# Accéder à l'application
-http://localhost:4200
-```
+**Paramètres catalogue :**
 
----
-
-## 🔌 Backend
-
-L'application consomme l'API REST LogiTrack :
-
-**Base URL**: `http://localhost:8080/api`
-
-**Endpoint produits**: `GET /products`
-
-Paramètres :
-- `page` : numéro de page (0..n)
-- `size` : taille de page (10, 20, 50)
-- `sort` : tri (ex: `name,asc`)
-- `search` : recherche par SKU ou nom
-- `category` : filtre par catégorie
-- `active` : filtre actif/inactif (`true` par défaut)
-
----
-
-## 🎨 Fonctionnalités
-
-### 1. **Liste des produits**
-- Affichage en tableau
-- Tri cliquable sur les colonnes
-- Badge de statut (Actif/Inactif)
-
-### 2. **Filtres**
-- **Recherche** : par SKU ou nom (appui sur Entrée ou bouton 🔍)
-- **Catégorie** : dropdown (Toutes / Électronique / Vêtements / etc.)
-- **Taille de page** : 10, 20 ou 50 produits
-- **Réinitialiser** : bouton pour reset tous les filtres
-
-### 3. **Pagination**
-- Boutons : Début / Précédent / Suivant / Fin
-- Affichage : "Page X / Y"
-- Info : "Affichage de X à Y sur Z produits"
-
-### 4. **États UX**
-- **Loading** : spinner animé
-- **Empty** : message "Aucun produit trouvé"
-- **Error** : affichage clair de l'erreur + bouton "Réessayer"
-
-### 5. **Debug NgRx**
-- Panel dépliable pour voir l'état du store en temps réel
-- Extension **Redux DevTools** pour le debug avancé
+- `active` : `true` (produits actifs)
+- `search` : recherche SKU / nom
+- `category` : filtre catégorie
 
 ---
 
 ## 📊 NgRx Flow
 
 ```
-1. User action (search, filter, page change)
+1. Action utilisateur (recherche, filtre, page)
    ↓
-2. Component dispatch une Action (setQuery)
+2. Component dispatch Action (setQuery / loadProducts)
    ↓
-3. Reducer met à jour le State (query)
+3. Reducer met à jour le state
    ↓
-4. Effect intercepte l'action
+4. Effect intercepte et appelle ProductService
    ↓
-5. Effect appelle ProductService.list()
+5. API retourne les données
    ↓
-6. API retourne les données
+6. Effect dispatch loadProductsSuccess / loadProductsFailure
    ↓
-7. Effect dispatch loadProductsSuccess
+7. Selectors notifient les composants
    ↓
-8. Reducer met à jour items + loading = false
-   ↓
-9. Selector notifie le Component
-   ↓
-10. Template se met à jour automatiquement
+8. Template se met à jour
 ```
 
 ---
 
-## 🧪 Testing
+## 🛠️ Scripts disponibles
 
-### DevTools
+| Commande | Description |
+|----------|-------------|
+| `npm start` | Serveur de développement (port 4201) |
+| `npm run build` | Build production |
+| `npm test` | Tests unitaires |
+| `npm run lint` | Vérification du code |
 
-Installer l'extension **Redux DevTools** :
+---
+
+## 📚 Documentation
+
+- **[NGRX_CONCEPTS.md](./NGRX_CONCEPTS.md)** — Concepts NgRx détaillés
+- **[PROJECT_STRUCTURE.md](./PROJECT_STRUCTURE.md)** — Guide d'implémentation
+
+---
+
+## 🧪 Tests & DevTools
+
+### Redux DevTools
+
+Installer l'extension pour inspecter le store NgRx :
+
 - [Chrome](https://chrome.google.com/webstore/detail/redux-devtools/lmhkpmbekcpmknklioeibfkpmmfibljd)
 - [Firefox](https://addons.mozilla.org/fr/firefox/addon/reduxdevtools/)
 
-### Actions disponibles
+### Comptes de test
 
-```typescript
-// Modifier la requête
-setQuery({ query: { search: 'laptop', page: 0 } })
+Utiliser les comptes créés dans le backend LogiTrack (rôle CLIENT pour accéder au catalogue).
 
-// Charger les produits
-loadProducts({ query: {...} })
+---
 
-// Réinitialiser
-resetQuery()
+## 📁 Structure du projet
+
+```
+logistics-NgRx/
+├── public/              # Assets statiques
+├── src/
+│   ├── app/
+│   │   ├── core/        # Services, guards, interceptors
+│   │   ├── store/       # NgRx
+│   │   └── features/    # Auth, Client
+│   ├── index.html
+│   ├── main.ts
+│   └── styles.scss
+├── angular.json
+├── package.json
+└── tsconfig.json
 ```
 
 ---
 
-## 📝 Documentation
+## 🤝 Contribution
 
-- **NGRX_CONCEPTS.md** : Explication détaillée de NgRx
-- **PROJECT_STRUCTURE.md** : Guide d'implémentation complet
-
----
-
-## 🎓 Critères d'évaluation
-
-### Fonctionnalités (40%)
-- ✅ Pagination fonctionnelle
-- ✅ Recherche par SKU/nom
-- ✅ Filtre par catégorie
-- ✅ Tri par colonnes
-- ✅ États UX (loading, error, empty)
-
-### NgRx (40%)
-- ✅ Store bien structuré
-- ✅ Actions claires et descriptives
-- ✅ Effects pour les appels API
-- ✅ Selectors avec memoization
-- ✅ Reducer immuable
-
-### Code Quality (20%)
-- ✅ Architecture claire et maintenable
-- ✅ Code TypeScript typé
-- ✅ Commentaires pertinents
-- ✅ Styles SCSS organisés
+1. Fork du projet
+2. Créer une branche (`git checkout -b feature/ma-fonctionnalite`)
+3. Commit (`git commit -m 'feat: ajout fonctionnalité X'`)
+4. Push (`git push origin feature/ma-fonctionnalite`)
+5. Ouvrir une Pull Request
 
 ---
 
-## 🛠️ Commandes utiles
+## 📄 Licence
 
-```bash
-# Développement
-npm start
-
-# Build production
-npm run build
-
-# Tests
-npm test
-
-# Linter
-npm run lint
-```
+Ce projet est sous licence **MIT**. Voir le fichier [LICENSE](LICENSE) pour plus de détails.
 
 ---
 
-## 👨‍💻 Auteur
+## 👤 Auteur & Contact
 
-**Projet LogiTrack**  
-Cahier des charges : Catalogue Produits CLIENT avec NgRx
+| | |
+|---|---|
+| **Projet** | LogiTrack - Catalogue Produits CLIENT |
+| **Contexte** | Cahier des charges — Consommation API Logistique avec NgRx |
+| **Date** | Février 2026 |
 
-**Date** : 02/02/2026
+---
+
+*Développé avec Angular & NgRx pour la gestion logistique.*
