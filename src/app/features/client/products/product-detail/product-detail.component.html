@@ -1,0 +1,48 @@
+<div class="product-detail">
+  <a routerLink="/client/products" class="back-link">
+    <svg class="back-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg> Retour au catalogue
+  </a>
+
+  @if (loading) {
+    <div class="detail-loading">
+      <div class="detail-spinner"></div>
+      <p>Chargement du produit...</p>
+    </div>
+  } @else if (error) {
+    <div class="detail-error">
+      <span class="error-icon">Erreur</span>
+      <h2>Erreur</h2>
+      <p>{{ error }}</p>
+      <a routerLink="/client/products" class="back-btn">Retour au catalogue</a>
+    </div>
+  } @else if (product) {
+    <div class="detail-card">
+      <div class="detail-header">
+        <span class="detail-badge" [class.active]="product.active">
+          {{ product.active ? "Actif" : "Inactif" }}
+        </span>
+        <span class="detail-sku">{{ product.sku }}</span>
+      </div>
+
+      <h1 class="detail-title">{{ product.name }}</h1>
+
+      @if (product.category) {
+        <div class="detail-meta">
+          <span class="detail-label">Catégorie</span>
+          <span class="detail-value">{{ product.category }}</span>
+        </div>
+      }
+
+      @if (product.price != null) {
+        <div class="detail-price">
+          <span class="price-value">{{ product.price | number:'1.2-2' }}</span>
+          <span class="price-currency">€</span>
+        </div>
+      }
+
+      <div class="detail-actions">
+        <a routerLink="/client/products" class="btn-secondary">Retour à la liste</a>
+      </div>
+    </div>
+  }
+</div>
